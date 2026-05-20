@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مركب التحكم والقيادة الفضائية | وكالة الفضاء العربية المشتركة</title>
+    <!-- Google Fonts: Cairo for Arabic text, Orbitron for futuristic HUD typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Link to external stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Defer loading of JS scripts -->
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <!-- Holographic scanline and noise overlay for authentic retro-futuristic CRT monitor look -->
+    <div class="hud-overlay"></div>
+    <div class="hud-scanlines"></div>
+
+    <!-- Background Space Canvas for Starfield / Nebula simulation -->
+    <canvas id="space-bg-canvas" class="space-bg"></canvas>
+
+    <!-- SYSTEM STARTUP BOOT SCREEN (Biometric Login / Initializing) -->
+    <div id="boot-screen" class="boot-screen-overlay">
+        <div class="boot-glow-panel">
+            <div class="boot-header">
+                <div class="boot-logo">
+                    <svg viewBox="0 0 100 100" width="80" height="80">
+                        <polygon points="50,10 90,80 10,80" fill="none" stroke="#00f0ff" stroke-width="4" stroke-linejoin="round" />
+                        <circle cx="50" cy="50" r="18" fill="none" stroke="#bd00ff" stroke-width="3" />
+                        <line x1="50" y1="10" x2="50" y2="90" stroke="#00f0ff" stroke-dasharray="4 2" stroke-width="1.5" />
+                        <line x1="10" y1="80" x2="90" y2="80" stroke="#00f0ff" stroke-width="1" />
+                        <polygon points="50,35 60,60 40,60" fill="#00f0ff" />
+                    </svg>
+                </div>
+                <h1>نظام القيادة والتحكم الفضائي الموحد</h1>
+                <p class="subtitle">وكالة الفضاء العربية المشتركة | CO-ARAB SPACE AGENCY</p>
+            </div>
+
+            <div class="terminal-boot-logs" id="boot-logs">
+                <div class="log-line">> جاري استدعاء حزم النظام الرئيسية...</div>
+                <div class="log-line">> جاري الاتصال بالخادم المركزي للوكالة...</div>
+                <div class="log-line">> بروتوكول التشفير الكمي: نشط.</div>
+                <div class="log-line">> في انتظار المصادقة الحيوية للمسؤول...</div>
+            </div>
+
+            <div class="biometric-scanner-container">
+                <div class="scanner-reticle">
+                    <svg viewBox="0 0 200 200" width="160" height="160">
+                        <circle cx="100" cy="100" r="90" fill="none" stroke="#00f0ff" stroke-width="2" stroke-dasharray="10 5" class="rot-clockwise" />
+                        <circle cx="100" cy="100" r="75" fill="none" stroke="#bd00ff" stroke-width="1.5" stroke-dasharray="5 15" class="rot-counter-clockwise" />
+                        <!-- Futuristic fingerprint icon outline -->
+                        <path d="M70,110 C70,80 90,60 100,60 C110,60 130,80 130,110 M80,120 C80,95 90,75 100,75 C110,75 120,95 120,120 M90,130 C90,110 95,90 100,90 C105,90 110,110 110,130 M100,140 L100,105" 
+                              fill="none" stroke="#00f0ff" stroke-width="3" stroke-linecap="round" class="fingerprint-path"/>
+                        <!-- Laser scan line -->
+                        <line x1="30" y1="100" x2="170" y2="100" stroke="#00f0ff" stroke-width="3" id="laser-line" />
+                    </svg>
+                </div>
+                <div class="scanner-status" id="scanner-status-text">بصمة المسؤول مطلوبة للوصول</div>
+                <button type="button" class="btn-glow biometric-btn" id="start-scan-btn">
+                    <span>مصادقة الهوية الرقمية</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD SYSTEM -->
+    <div id="main-dashboard" class="dashboard-wrapper hidden-initial">
+        
+        <!-- HEADER PANEL -->
+        <header class="header-console">
+            <div class="header-logo-section">
+                <div class="logo">
+                    <svg viewBox="0 0 100 100" width="45" height="45">
+                        <polygon points="50,10 90,80 10,80" fill="none" stroke="#00f0ff" stroke-width="4" stroke-linejoin="round" />
+                        <circle cx="50" cy="50" r="18" fill="none" stroke="#bd00ff" stroke-width="3" />
+                        <polygon points="50,35 60,60 40,60" fill="#00f0ff" />
+                    </svg>
+                </div>
+                <div class="logo-title">
+                    <h2>مركز القيادة والتحكم الفضائي</h2>
+                    <p>وكالة الفضاء العربية المشتركة | JASA</p>
+                </div>
+            </div>
+
+            <!-- Header info bars -->
+            <div class="header-status-bars">
+                <!-- System Status -->
+                <div class="status-indicator">
+                    <span class="label">حالة الاتصال:</span>
+                    <span class="value-glow text-cyan" id="net-status-val">مستقر كلياً</span>
+                    <span class="blinking-dot bg-cyan"></span>
+                </div>
+                
+                <!-- Security Clearance -->
+                <div class="status-indicator">
+                    <span class="label">مستوى الوصول:</span>
+                    <span class="value-glow text-purple">رئيس العمليات (سرّي للغاية)</span>
+                </div>
+
+                <!-- Space Alert Level -->
+                <div class="status-indicator hazard-indicator">
+                    <span class="label">التهديد الفضائي:</span>
+                    <span class="value-glow text-green" id="threat-level-val">مستوى طبيعي [أخضر]</span>
+                    <span class="pulse-ring green" id="threat-pulse-ring"></span>
+                </div>
+            </div>
+
+            <!-- Stardate / Futuristic Clock widget -->
+            <div class="header-clock">
+                <div class="time-block">
+                    <span class="time-label">التوقيت المداري UTC</span>
+                    <span id="utc-clock" class="digital-font text-cyan">00:00:00</span>
+                </div>
+                <div class="time-block">
+                    <span class="time-label">التاريخ الفضائي</span>
+                    <span id="stardate" class="digital-font text-purple">2026.140.23</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- DASHBOARD CONTAINER GRID -->
+        <main class="dashboard-grid">
+
+            <!-- COLUMN 1: LEFT HAND PANELS -->
+            <div class="grid-column col-left">
+                
+                <!-- WIDGET: SATELLITE RADAR TRACKER -->
+                <section class="panel-box glass-panel radar-widget">
+                    <div class="panel-header">
+                        <div class="header-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                                <path d="M2 12h20"/>
+                            </svg>
+                        </div>
+                        <h3>تتبع المدار والأقمار الصناعية</h3>
+                        <div class="header-decor"></div>
+                    </div>
+                    <div class="panel-content radar-content">
+                        <!-- Dynamic Canvas Radar Sweep -->
+                        <div class="canvas-container">
+                            <canvas id="radar-canvas"></canvas>
+                        </div>
+                        <!-- Satellite Data Table -->
+                        <div class="satellite-data-dashboard">
+                            <div class="sat-card active" id="sat-info-1">
+                                <div class="sat-head">
+                                    <span class="sat-name">مسبار الأمل-٢</span>
+                                    <span class="sat-status text-green">متصل</span>
+                                </div>
+                                <div class="sat-grid">
+                                    <div><span class="lbl">الارتفاع:</span> <span class="val font-numeric text-cyan" id="sat-alt-1">٢٢,٥١٠ كم</span></div>
+                                    <div><span class="lbl">السرعة:</span> <span class="val font-numeric text-cyan" id="sat-vel-1">٣.٠٧ كم/ث</span></div>
+                                    <div><span class="lbl">المدار:</span> <span class="val text-purple">شبه متزامن</span></div>
+                                </div>
+                            </div>
+                            <div class="sat-card" id="sat-info-2">
+                                <div class="sat-head">
+                                    <span class="sat-name">سند-٤ (استطلاع)</span>
+                                    <span class="sat-status text-green">متصل</span>
+                                </div>
+                                <div class="sat-grid">
+                                    <div><span class="lbl">الارتفاع:</span> <span class="val font-numeric text-cyan" id="sat-alt-2">٦5٠ كم</span></div>
+                                    <div><span class="lbl">السرعة:</span> <span class="val font-numeric text-cyan" id="sat-vel-2">٧.٥ كم/ث</span></div>
+                                    <div><span class="lbl">المدار:</span> <span class="val text-purple">قطبي منخفض</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- WIDGET: SPACEWEATHER & TELEMETRY -->
+                <section class="panel-box glass-panel weather-widget">
+                    <div class="panel-header">
+                        <div class="header-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                                <circle cx="12" cy="12" r="4"/>
+                            </svg>
+                        </div>
+                        <h3>مستشعرات الطقس الفضائي والبيئة</h3>
+                        <div class="header-decor"></div>
+                    </div>
+                    <div class="panel-content weather-content">
+                        <div class="weather-metrics">
+                            <div class="metric-item">
+                                <span class="label">إشعاع الرياح الشمسية</span>
+                                <span class="value font-numeric text-cyan" id="solar-wind-val">450 كم/ث</span>
+                                <div class="progress-bar-glow small-height">
+                                    <div class="fill bg-cyan" style="width: 45%;" id="solar-wind-bar"></div>
+                                </div>
+                                <span class="sub-label text-green">مستويات مستقرة للمجال المغناطيسي</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="label">مؤشر الإشعاع الكوني (GCR)</span>
+                                <span class="value font-numeric text-purple" id="radiation-val">١.٢٤ ملي سيفرت/يوم</span>
+                                <div class="progress-bar-glow small-height">
+                                    <div class="fill bg-purple" style="width: 25%;" id="radiation-bar"></div>
+                                </div>
+                                <span class="sub-label text-green">حزام "فان آلن" المغناطيسي يعمل بكفاءة</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="label">كثافة النيازك الدقيقة (MMOD)</span>
+                                <span class="value font-numeric text-amber" id="meteor-val">منخفضة جداً (صفر خطورة)</span>
+                                <div class="progress-bar-glow small-height">
+                                    <div class="fill bg-amber" style="width: 10%;" id="meteor-bar"></div>
+                                </div>
+                                <span class="sub-label text-green">مسار الرحلة آمن تماماً للعبور</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- COLUMN 2: CENTER WIDE COLUMN -->
+            <div class="grid-column col-center">
+                
+                <!-- WIDGET: MAIN LAUNCH SYSTEM CONSOLE -->
+                <section class="panel-box glass-panel launch-widget">
+                    <div class="panel-header">
+                        <div class="header-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4.5 16.5c-1.5 1.26-2.5 3.19-2.5 5.5h20c0-2.31-1-4.24-2.5-5.5"/>
+                                <path d="M12 2C7.5 2 4 10 4 15c0 4.42 3.58 8 8 8s8-3.58 8-8c0-5-3.5-13-8-13Z"/>
+                                <circle cx="12" cy="9" r="2"/>
+                            </svg>
+                        </div>
+                        <h3>نظام إطلاق المركبات والصواريخ الحركية</h3>
+                        <div class="header-decor"></div>
+                    </div>
+                    
+                    <div class="panel-content launch-content">
+                        <!-- Simulated rocket profile visual -->
+                        <div class="launch-telemetry-split">
+                            
+                            <div class="rocket-silhouette-panel">
+                                <div class="rocket-container" id="dashboard-rocket">
+                                    <svg viewBox="0 0 100 300" width="100" height="280">
+                                        <!-- Rocket parts with interactive glows -->
+                                        <path d="M50,20 C57,40 65,70 65,100 L65,220 L35,220 L35,100 C35,70 43,40 50,20 Z" fill="rgba(0, 240, 255, 0.15)" stroke="#00f0ff" stroke-width="2" id="rocket-body" />
+                                        <!-- Nose Cone -->
+                                        <path d="M50,20 C57,40 65,70 65,100 L35,100 C35,70 43,40 50,20 Z" fill="none" stroke="#bd00ff" stroke-width="1.5" />
+                                        <!-- Fins -->
+                                        <path d="M65,180 L80,220 L65,220 Z" fill="rgba(189, 0, 255, 0.2)" stroke="#bd00ff" stroke-width="2" />
+                                        <path d="M35,180 L20,220 L35,220 Z" fill="rgba(189, 0, 255, 0.2)" stroke="#bd00ff" stroke-width="2" />
+                                        <!-- Propulsion fire animation (will be toggled active) -->
+                                        <path d="M42,225 L50,260 L58,225 Z" fill="#ff7700" stroke="#ff3131" stroke-width="1.5" class="rocket-fire" id="rocket-fire-fx" />
+                                        <!-- Internal structural lines -->
+                                        <line x1="35" y1="140" x2="65" y2="140" stroke="#00f0ff" stroke-opacity="0.5" stroke-dasharray="3 3"/>
+                                        <line x1="35" y1="180" x2="65" y2="180" stroke="#00f0ff" stroke-opacity="0.5" stroke-dasharray="3 3"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div class="launch-controls">
+                                <div class="countdown-display-wrapper">
+                                    <span class="countdown-label">العد التنازلي للمهمة (T-MINUS)</span>
+                                    <span class="digital-font countdown-timer" id="countdown-timer-val">00:00:10.00</span>
+                                </div>
+
+                                <div class="fuel-diagnostics-grid">
+                                    <div class="fuel-bar-item">
+                                        <div class="bar-header">
+                                            <span>الهيدروجين السائل (LH₂)</span>
+                                            <span class="val font-numeric" id="lh2-val">١٠٠٪</span>
+                                        </div>
+                                        <div class="progress-bar-glow">
+                                            <div class="fill bg-cyan" style="width: 100%;" id="lh2-bar"></div>
+                                        </div>
+                                    </div>
+                                    <div class="fuel-bar-item">
+                                        <div class="bar-header">
+                                            <span>الأكسجين السائل (LOX)</span>
+                                            <span class="val font-numeric" id="lox-val">١٠٠٪</span>
+                                        </div>
+                                        <div class="progress-bar-glow">
+                                            <div class="fill bg-cyan" style="width: 100%;" id="lox-bar"></div>
+                                        </div>
+                                    </div>
+                                    <div class="fuel-bar-item">
+                                        <div class="bar-header">
+                                            <span>ضغط مقصورة الوقود</span>
+                                            <span class="val font-numeric" id="fuel-press-val">٥٢.١ ميجا باسكال</span>
+                                        </div>
+                                        <div class="progress-bar-glow">
+                                            <div class="fill bg-green" style="width: 78%;" id="fuel-press-bar"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="diagnostic-grid">
+                                    <div class="diagnostic-box green" id="diag-igniter">
+                                        <span class="status-indicator-light"></span>
+                                        <span class="diag-lbl">نظام الإشعال</span>
+                                    </div>
+                                    <div class="diagnostic-box green" id="diag-telemetry">
+                                        <span class="status-indicator-light"></span>
+                                        <span class="diag-lbl">الاتصال بالقيادة</span>
+                                    </div>
+                                    <div class="diagnostic-box green" id="diag-guidance">
+                                        <span class="status-indicator-light"></span>
+                                        <span class="diag-lbl">التوجيه الفلكي</span>
+                                    </div>
+                                    <div class="diagnostic-box green" id="diag-payload">
+                                        <span class="status-indicator-light"></span>
+                                        <span class="diag-lbl">سلامة الحمولة</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Safety Switch & Launch Button Controls -->
+                        <div class="launch-switches-rack">
+                            <div class="safety-key-switch-container">
+                                <span class="switch-lbl">صمام أمان الإطلاق:</span>
+                                <label class="cyber-switch">
+                                    <input type="checkbox" id="launch-safety-switch">
+                                    <span class="switch-slider"></span>
+                                </label>
+                                <span class="switch-status-text text-red" id="safety-status-text">مُقفل (التحصين نشط)</span>
+                            </div>
+
+                            <div class="launch-action-buttons">
+                                <button type="button" class="btn-launch-control btn-start-countdown" id="btn-countdown-trigger" disabled>
+                                    <span class="btn-txt">بدء العد التنازلي</span>
+                                </button>
+                                <button type="button" class="btn-launch-control btn-abort" id="btn-abort-trigger" disabled>
+                                    <span class="btn-txt">إلغاء الإطلاق الطارئ</span>
+                                </button>
+                                <button type="button" class="btn-launch-control btn-ignite" id="btn-ignite-trigger" disabled>
+                                    <span class="btn-txt">إشعال محركات الدفع</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Engine throttle overlay slider -->
+                        <div class="throttle-slider-container">
+                            <span class="label">منظم الدفع النفاث الرئيسي (ثروتل):</span>
+                            <div class="slider-wrapper">
+                                <input type="range" min="0" max="100" value="0" class="hud-slider" id="throttle-range-slider" disabled>
+                                <div class="throttle-percentage digital-font text-cyan" id="throttle-pct-display">٠٪</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- WIDGET: CYBER SYSTEM TERMINAL (Logs & Input commands) -->
+                <section class="panel-box glass-panel terminal-widget">
+                    <div class="panel-header">
+                        <div class="header-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="4 17 10 11 4 5"/>
+                                <line x1="12" y1="19" x2="20" y2="19"/>
+                            </svg>
+                        </div>
+                        <h3>منفذ الأوامر الفضائية وسجلات الملاحة الكمومية</h3>
+                        <div class="header-decor"></div>
+                    </div>
+                    <div class="panel-content terminal-content">
+                        <div class="terminal-logs-viewport" id="terminal-viewport">
+                            <!-- JS will stream real-time logs here -->
+                        </div>
+                        <div class="terminal-input-bar">
+                            <span class="prompt-symbol">CMD_COMMAND_SYS_ARABIC></span>
+                            <input type="text" id="terminal-input-box" placeholder="اكتب أمراً للتحكم بالنظام (مثال: مساعدة، فحص، مسح، طقس)..." autocomplete="off">
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- COLUMN 3: RIGHT HAND PANELS -->
+            <div class="grid-column col-right">
+                
+                <!-- WIDGET: AI SPACE ASSISTANT -->
+                <section class="panel-box glass-panel ai-assistant-widget">
+                    <div class="panel-header">
+                        <div class="header-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                                <line x1="12" y1="22.08" x2="12" y2="12"/>
+                            </svg>
+                        </div>
+                        <h3>المساعد الذكي أوريون (AI-ORION)</h3>
+                        <div class="header-decor"></div>
+                    </div>
+                    <div class="panel-content ai-content">
+                        <!-- AI Holographic orb simulator -->
+                        <div class="ai-visualizer-container">
+                            <div class="hologram-ring outer"></div>
+                            <div class="hologram-ring inner"></div>
+                            <div class="hologram-core"></div>
+                            <span class="ai-speech-bubble" id="ai-response-bubble">تحياتي يا قائد العمليات. أنا نظام أوريون المستعد لمساعدتكم في مهام مدار الأرض والملاحة السحيقة. حدد أمراً للفحص أو التحكم.</span>
+                        </div>
+                        
+                        <!-- Shortcut Actions for AI -->
+                        <div class="ai-quick-triggers">
+                            <button type="button" class="btn-hud-shortcut" data-cmd="أنظمة">فحص صحة السفينة</button>
+                            <button type="button" class="btn-hud-shortcut" data-cmd="طقس">توقع عواصف شمسية</button>
+                            <button type="button" class="btn-hud-shortcut" data-cmd="مدار">محاكاة تحسين المدار</button>
+                            <button type="button" class="btn-hud-shortcut" data-cmd="تواصل">قناة بث الرواد</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- WIDGET: ASTRONAUT HEALTH & VITALS -->
+                <section class="panel-box glass-panel vitals-widget">
+                    <div class="panel-header">
+                        <div class="header-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                            </svg>
+                        </div>
+                        <h3>الرصد البيومتري لرواد الفضاء</h3>
+                        <div class="header-decor"></div>
+                    </div>
+                    <div class="panel-content vitals-content">
+                        <!-- Crew list -->
+                        <div class="crew-vitals-container">
+                            <!-- Crew 1 -->
+                            <div class="crew-card" id="crew-1">
+                                <div class="crew-identity">
+                                    <div class="crew-avatar">
+                                        <svg viewBox="0 0 100 100" width="35" height="35">
+                                            <circle cx="50" cy="40" r="20" fill="none" stroke="#00f0ff" stroke-width="2" />
+                                            <path d="M20,80 C20,60 30,55 50,55 C70,55 80,60 80,80" fill="none" stroke="#00f0ff" stroke-width="2" />
+                                        </svg>
+                                    </div>
+                                    <div class="crew-meta">
+                                        <span class="crew-name">العقيد خالد منصور</span>
+                                        <span class="crew-title">قائد بعثة العرب-١٠</span>
+                                    </div>
+                                    <div class="crew-signal text-green" id="crew-1-comm">متصل</div>
+                                </div>
+                                <div class="vitals-row">
+                                    <div class="vital-metric">
+                                        <span class="lbl">نبض القلب</span>
+                                        <span class="val font-numeric text-cyan" id="crew-1-hr">٧٢ نبضة/د</span>
+                                    </div>
+                                    <div class="vital-metric">
+                                        <span class="lbl">الأكسجين O₂</span>
+                                        <span class="val font-numeric text-green" id="crew-1-o2">٩٨٪</span>
+                                    </div>
+                                    <div class="vital-metric">
+                                        <span class="lbl">ضغط البدلة</span>
+                                        <span class="val font-numeric text-purple" id="crew-1-press">١٠١.٣ كبا</span>
+                                    </div>
+                                </div>
+                                <div class="ecg-canvas-wrapper">
+                                    <canvas id="ecg-canvas-1" class="ecg-canvas"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Crew 2 -->
+                            <div class="crew-card" id="crew-2">
+                                <div class="crew-identity">
+                                    <div class="crew-avatar">
+                                        <svg viewBox="0 0 100 100" width="35" height="35">
+                                            <circle cx="50" cy="40" r="20" fill="none" stroke="#bd00ff" stroke-width="2" />
+                                            <path d="M20,80 C20,60 30,55 50,55 C70,55 80,60 80,80" fill="none" stroke="#bd00ff" stroke-width="2" />
+                                        </svg>
+                                    </div>
+                                    <div class="crew-meta">
+                                        <span class="crew-name">د. سارة القحطاني</span>
+                                        <span class="crew-title">أخصائية الطب والعلوم المدارية</span>
+                                    </div>
+                                    <div class="crew-signal text-green" id="crew-2-comm">متصل</div>
+                                </div>
+                                <div class="vitals-row">
+                                    <div class="vital-metric">
+                                        <span class="lbl">نبض القلب</span>
+                                        <span class="val font-numeric text-cyan" id="crew-2-hr">٨١ نبضة/د</span>
+                                    </div>
+                                    <div class="vital-metric">
+                                        <span class="lbl">الأكسجين O₂</span>
+                                        <span class="val font-numeric text-green" id="crew-2-o2">٩٩٪</span>
+                                    </div>
+                                    <div class="vital-metric">
+                                        <span class="lbl">ضغط البدلة</span>
+                                        <span class="val font-numeric text-purple" id="crew-2-press">١٠٠.٩ كبا</span>
+                                    </div>
+                                </div>
+                                <div class="ecg-canvas-wrapper">
+                                    <canvas id="ecg-canvas-2" class="ecg-canvas"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <!-- FOOTER BAR WIDGET -->
+        <footer class="footer-control-bar">
+            <div class="quick-status-group">
+                <span class="sys-tick-label">ساعة المزامنة المركزية:</span>
+                <span class="digital-font text-cyan" id="footer-sync-time">00.00.00.000</span>
+            </div>
+            <div class="system-alerts-ticker">
+                <div class="ticker-prefix">تنبيهات الأنظمة النشطة:</div>
+                <div class="ticker-content-slider" id="ticker-slider">
+                    جاري فحص سلامة قشرة عاكس الطاقة... خطوط تواصل القمر العرب-١ مستقرة تماماً... لا يوجد مؤشر لعواصف شمسية قادمة في الـ٢٤ ساعة المقبلة...
+                </div>
+            </div>
+            <div class="clearance-footer-badge">
+                رخصة فئة (A-1) مركز القيادة الفيدرالي للوكالة الفضائية
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
